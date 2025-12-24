@@ -1,25 +1,25 @@
-# Study Management Web Application - Backend
+# Study Management Backend API
 
-Production-ready Node.js/Express backend for a comprehensive study management platform.
+Node.js/Express backend for a comprehensive study management platform with JWT authentication, AI-powered study assistant, and file management.
 
 ## 📋 Features
 
-- **JWT Authentication** with email/password and Google OAuth
+- **JWT Authentication** with email/password
 - **MongoDB** database with Mongoose ODM
 - **RESTful API** architecture
-- **File Upload** support for PDF and DOCX files
-- **Automatic deadline calculation** for assignments
+- **File Upload** support for PDF and DOCX files (up to 10MB)
+- **AI Study Assistant** powered by OpenRouter API
 - **Smart GPA calculation** based on target CGPA
 - **Attendance tracking** with safe bunk calculations
-- **Security** with Helmet and rate limiting
+- **Security** with Helmet, bcrypt, and rate limiting
 
 ## 🚀 Quick Start
 
 ### Prerequisites
 
-- Node.js (v16 or higher)
-- MongoDB Atlas account (free tier)
-- Google OAuth credentials (optional)
+- Node.js v16 or higher
+- MongoDB (local or MongoDB Atlas)
+- OpenRouter API key (for AI features)
 
 ### Installation
 
@@ -33,7 +33,7 @@ cd backend
 npm install
 ```
 
-3. Create `.env` file (copy from `.env.example`):
+3. Create `.env` file from template:
 ```bash
 cp .env.example .env
 ```
@@ -41,11 +41,15 @@ cp .env.example .env
 4. Configure environment variables in `.env`:
 ```env
 PORT=5000
-MONGODB_URI=your_mongodb_connection_string
-JWT_SECRET=your_super_secret_jwt_key
-GOOGLE_CLIENT_ID=your_google_client_id
-GOOGLE_CLIENT_SECRET=your_google_client_secret
+MONGODB_URI=mongodb://localhost:27017/study-management
+JWT_SECRET=your_secure_random_jwt_secret
+JWT_EXPIRE=7d
 FRONTEND_URL=http://localhost:5173
+MAX_FILE_SIZE=10485760
+UPLOAD_PATH=./uploads
+OPENROUTER_API_KEY=your_openrouter_api_key
+SITE_URL=http://localhost:5173
+SITE_NAME=Study Management System
 ```
 
 ### MongoDB Setup
@@ -147,6 +151,13 @@ backend/
 - `DELETE /api/todos/:id` - Delete todo (protected)
 - `PUT /api/todos/reorder` - Reorder todos (protected)
 
+### AI Study Assistant
+- `POST /api/ai/study-assistant` (protected, rate limited 10/min per user)
+	- Body: `{ "message": "your request" }`
+	- Injects academic context (subjects, credits, attendance, assignments, todos, CGPA)
+	- Calls DeepSeek-R1 with deterministic params (temperature 0.2, max tokens 600)
+	- Does not persist conversation data
+
 ### Assignments
 - `GET /api/assignments` - Get all assignments (protected)
 - `POST /api/assignments` - Create assignment (protected)
@@ -203,6 +214,14 @@ backend/
 ### Environment Variables
 
 All required environment variables are documented in `.env.example`
+
+For the AI assistant, set:
+
+```env
+DEEPSEEK_API_KEY=your_deepseek_api_key
+```
+
+If missing, the endpoint returns `500` with `DeepSeek API key not configured`.
 
 ## 📝 Notes
 

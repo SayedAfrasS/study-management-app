@@ -11,6 +11,7 @@ import Attendance from './pages/Attendance';
 import Todos from './pages/Todos';
 import Subjects from './pages/Subjects';
 import Profile from './pages/Profile';
+import StudyAssistant from './pages/StudyAssistant';
 
 // Components
 import Layout from './components/Layout';
@@ -35,6 +36,7 @@ function App() {
             <Route path="attendance" element={<Attendance />} />
             <Route path="todos" element={<Todos />} />
             <Route path="profile" element={<Profile />} />
+            <Route path="assistant" element={<StudyAssistant />} />
           </Route>
         </Routes>
       </Router>

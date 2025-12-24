@@ -1,6 +1,6 @@
 # Study Management Web Application
 
-A production-ready, full-stack study management platform designed for students. Features a minimal black-and-white UI, JWT authentication with Google OAuth, and comprehensive academic management tools.
+A modern, full-stack study management platform designed for students. Features a minimal black-and-white UI, JWT authentication, AI-powered study assistant, and comprehensive academic management tools.
 
 ## 🎯 Overview
 
@@ -10,7 +10,7 @@ This application helps students manage their academic life with:
 - **GPA Calculator**: Target-based CGPA calculation with subject credit weightage
 - **Attendance Tracker**: Smart attendance monitoring with safe bunk calculations
 - **Todo List**: Drag-and-drop task management
-- **Assignment Tracker**: Auto-calculated deadlines based on lab schedules
+- **AI Study Assistant**: AI-powered guidance for study planning and academic decisions
 - **Subject Management**: Centralized subject configuration
 
 ## 🎨 Design Philosophy
@@ -26,21 +26,20 @@ This application helps students manage their academic life with:
 ## 🧱 Tech Stack
 
 ### Frontend
-- React 18 (Vite)
-- Tailwind CSS
-- React Router v6
-- Axios
-- @dnd-kit (drag-and-drop)
-- react-pdf & docx-preview
+- **React 18** with Vite for fast development
+- **Tailwind CSS** for styling
+- **React Router v6** for navigation
+- **Axios** for API requests
+- **@dnd-kit** for drag-and-drop functionality
+- **react-pdf** & **docx-preview** for file previews
 
 ### Backend
-- Node.js
-- Express.js
-- MongoDB (Mongoose)
-- JWT Authentication
-- Passport.js (Google OAuth)
-- Multer (file uploads)
-- bcrypt.js
+- **Node.js** & **Express.js** for server
+- **MongoDB** with Mongoose for database
+- **JWT** for authentication
+- **Multer** for file uploads
+- **bcrypt.js** for password hashing
+- **OpenRouter API** for AI study assistant
 
 ## 📁 Project Structure
 
@@ -53,7 +52,8 @@ study-management/
 │   │   ├── services/      # API services
 │   │   ├── context/       # React context
 │   │   └── hooks/         # Custom hooks
-│   └── package.json
+│   ├── package.json
+│   └── .env.example
 │
 ├── backend/               # Express backend
 │   ├── models/           # MongoDB schemas
@@ -61,8 +61,11 @@ study-management/
 │   ├── controllers/      # Route handlers
 │   ├── middleware/       # Custom middleware
 │   ├── utils/            # Helper functions
-│   └── server.js
+│   ├── uploads/          # File storage (gitignored)
+│   ├── server.js
+│   └── .env.example
 │
+├── .gitignore
 └── README.md
 ```
 
@@ -70,9 +73,9 @@ study-management/
 
 ### Prerequisites
 
-- Node.js v16+
-- MongoDB Atlas account (free tier)
-- Google OAuth credentials (optional)
+- **Node.js** v16 or higher
+- **MongoDB** (local installation or MongoDB Atlas account)
+- **OpenRouter API Key** (for AI features) - Get it from [OpenRouter](https://openrouter.ai/)
 
 ### Installation
 
@@ -86,9 +89,14 @@ cd "Study website"
 ```bash
 cd backend
 npm install
+
+# Copy environment template
 cp .env.example .env
-# Edit .env with your MongoDB URI and other credentials
-npm run dev
+
+# Edit .env and add your credentials:
+# - MongoDB URI
+# - JWT Secret (generate a secure random string)
+# - OpenRouter API Key (for AI features)
 ```
 
 3. **Frontend Setup** (in a new terminal)
@@ -98,70 +106,100 @@ npm install
 npm run dev
 ```
 
-4. **Access the Application**
-- Frontend: http://localhost:5173
-- Backend: http://localhost:5000
+4. **Start Backend Server**
+```bash
+cd backend
+npm run dev
+```
+
+5. **Access the Application**
+- **Frontend**: http://localhost:5173
+- **Backend API**: http://localhost:5000
 
 ## ⚙️ Configuration
 
 ### Backend Environment Variables
 
-Create `backend/.env`:
+Create `backend/.env` from `backend/.env.example`:
 
 ```env
+# Server Configuration
 PORT=5000
+
+# Database - Choose one:
+# Local MongoDB
+MONGODB_URI=mongodb://localhost:27017/study-management
+# OR MongoDB Atlas
 MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/study-management
-JWT_SECRET=your_super_secret_jwt_key
+
+# JWT Authentication
+# Generate using: node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
+JWT_SECRET=your_secure_jwt_secret_min_32_characters
 JWT_EXPIRE=7d
 
-GOOGLE_CLIENT_ID=your_google_client_id
-GOOGLE_CLIENT_SECRET=your_google_client_secret
-GOOGLE_CALLBACK_URL=http://localhost:5000/api/auth/google/callback
-
+# CORS Configuration
 FRONTEND_URL=http://localhost:5173
 
+# File Upload
 MAX_FILE_SIZE=10485760
 UPLOAD_PATH=./uploads
+
+# OpenRouter AI Configuration (Required for AI Study Assistant)
+OPENROUTER_API_KEY=your_openrouter_api_key
+SITE_URL=http://localhost:5173
+SITE_NAME=Study Management System
 ```
 
-### MongoDB Setup
+### Environment Setup Guide
 
+#### 1. MongoDB Setup
+
+**Option A: Local MongoDB**
+```bash
+# Install MongoDB locally and use:
+MONGODB_URI=mongodb://localhost:27017/study-management
+```
+
+**Option B: MongoDB Atlas (Cloud)**
 1. Create account at [MongoDB Atlas](https://www.mongodb.com/cloud/atlas)
-2. Create a cluster (free tier)
-3. Create database user
-4. Whitelist IP: `0.0.0.0/0` (development)
-5. Copy connection string to `.env`
+2. Create a **free tier** cluster
+3. Create a database user with password
+4. Whitelist IP: `0.0.0.0/0` (for development)
+5. Get connection string and add to `.env`
 
-### Google OAuth Setup (Optional)
+#### 2. JWT Secret Generation
 
-1. Go to [Google Cloud Console](https://console.cloud.google.com/)
-2. Create project
-3. Enable Google+ API
-4. Create OAuth 2.0 credentials
-5. Add authorized redirect: `http://localhost:5000/api/auth/google/callback`
-6. Add credentials to `.env`
+Generate a secure random secret:
+```bash
+node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
+```
 
-## 📚 Features Documentation
+#### 3. OpenRouter API Setup
+
+1. Visit [OpenRouter](https://openrouter.ai/)
+2. Sign up for a free account
+3. Generate an API key
+4. Add to `.env` as `OPENROUTER_API_KEY`
+
+The app uses the **free DeepSeek model** (`tngtech/deepseek-r1t2-chimera:free`) for AI features.
+
+## 📚 Features
 
 ### 🔐 Authentication
+- Email/Password registration and login
+- JWT-based secure authentication
+- Protected routes and API endpoints
 
-- **Email/Password**: Standard registration and login
-- **Google OAuth**: One-click sign-in with Google
-- **Account Merging**: Email and Google accounts merge automatically
-- **JWT Tokens**: Secure, stateless authentication
-
-### 📚 Subjects
-
+### 📚 Subject Management
 - Add subjects with name, code, semester, credits
-- Configure lab days for assignment calculation
-- Set minimum attendance percentage per subject
+- Track attendance per subject
+- Set minimum attendance requirements
 - Edit and delete subjects
 
 ### 📄 Notes & Question Papers
-
-- Upload PDF and DOCX files (max 10MB)
+- Upload **PDF** and **DOCX** files (max 10MB)
 - Organize by subject and semester
-- Preview files in browser
+- Preview files directly in browser
 - Download files locally
 - Filter by type, subject, semester
 
@@ -169,9 +207,14 @@ UPLOAD_PATH=./uploads
 
 **Target-Based Approach:**
 - Set your previous CGPA and completed credits
-- Define target CGPA
+- Define your target CGPA
 - Add current semester subjects with credits
-- System calculates required GPA
+- System calculates the required GPA automatically
+
+**Formula:**
+```
+Required GPA = (Target CGPA × Total Credits - Previous CGPA × Completed Credits) / Current Semester Credits
+```
 
 **Features:**
 - Credit weightage visualization
@@ -179,90 +222,86 @@ UPLOAD_PATH=./uploads
 - Achievability indicator
 - Tips and recommendations
 
-**Formula:**
-```
-Required GPA = (Target CGPA × Total Credits - Previous CGPA × Completed Credits) / Current Credits
-```
-
 ### 📅 Attendance Tracker
 
 **Smart Calculations:**
 - Attendance percentage: `(Attended / Total) × 100`
-- Safe bunk count: `Attended - (Minimum% × Total)`
-- Classes needed: `(Minimum% × Total - Attended) / (1 - Minimum%)`
+- Safe bunks: `Attended - (Minimum% × Total)`
+- Classes needed to reach target: `(Minimum% × Total - Attended) / (1 - Minimum%)`
 
 **Features:**
 - Mark present/absent per class
 - Real-time percentage updates
-- Color-coded status (safe/warning/danger)
+- Color-coded status indicators (safe/warning/critical)
 - Visual progress bars
 
 ### ✅ Todo List
 
 **Minimal Design:**
-- No due dates or priority levels
-- Drag-and-drop to reorder (implicit priority)
-- Add, complete, delete tasks
+- Simple task tracking without due dates
+- **Drag-and-drop** to reorder tasks (implicit priority)
+- Add, complete, and delete tasks
 - Separated pending/completed sections
 
 **Technical:**
-- @dnd-kit for smooth drag-and-drop
+- Built with **@dnd-kit** for smooth drag-and-drop
 - Optimistic UI updates
 - Touch and keyboard support
 
-### 📝 Assignment Tracker
+### 🤖 AI Study Assistant
 
-**Auto-Calculated Deadlines:**
-- No manual due date entry
-- System finds next lab day
-- Due date = next lab day + 7 days
+**Powered by OpenRouter API:**
+- Uses DeepSeek R1 T2 Chimera model (free tier)
+- Context-aware responses based on your academic data
+- Guidance on study planning, attendance, GPA improvement
 
 **Features:**
-- Status tracking (pending/in-progress/completed)
-- Estimated hours and marks weightage
-- Weekly workload summary
-- Convert assignment to multiple todos
-- Deadline-based sorting
+- Analyzes your subjects, attendance, and GPA
+- Provides personalized study recommendations
+- Helps with productivity and consistency tips
+- Professional, academic-focused responses
 
-**Example:**
+## 🔌 API Endpoints
+
+### Authentication
 ```
-Subject: Data Structures (Lab: Tuesday)
-Assignment created: Wednesday, Dec 20
-Next lab day: Tuesday, Dec 26
-Due date: Tuesday, Jan 2 (26th + 7 days)
+POST   /api/auth/register          # Create new account
+POST   /api/auth/login             # Login with credentials
+GET    /api/auth/profile           # Get user profile
+PUT    /api/auth/profile           # Update profile
 ```
 
-## 🔌 API Documentation
+### Subjects
+```
+GET    /api/subjects               # Get all subjects
+POST   /api/subjects               # Create subject
+PUT    /api/subjects/:id           # Update subject
+DELETE /api/subjects/:id           # Delete subject
+PUT    /api/subjects/:id/attendance # Update attendance
+```
 
-See detailed API documentation in `backend/README.md`
+### Notes
+```
+GET    /api/notes                  # Get all notes
+POST   /api/notes                  # Upload note (multipart)
+GET    /api/notes/:id              # Get note details
+GET    /api/notes/:id/download     # Download file
+DELETE /api/notes/:id              # Delete note
+```
 
-### Key Endpoints
+### Todos
+```
+GET    /api/todos                  # Get all todos
+POST   /api/todos                  # Create todo
+PUT    /api/todos/:id              # Update todo
+DELETE /api/todos/:id              # Delete todo
+PUT    /api/todos/reorder          # Reorder todos (drag-drop)
+```
 
-**Authentication:**
-- `POST /api/auth/register`
-- `POST /api/auth/login`
-- `GET /api/auth/google`
-
-**Subjects:**
-- `GET /api/subjects`
-- `POST /api/subjects`
-- `PUT /api/subjects/:id`
-
-**Notes:**
-- `GET /api/notes`
-- `POST /api/notes` (multipart/form-data)
-- `GET /api/notes/:id/download`
-
-**Todos:**
-- `GET /api/todos`
-- `POST /api/todos`
-- `PUT /api/todos/reorder`
-
-**Assignments:**
-- `GET /api/assignments`
-- `POST /api/assignments`
-- `POST /api/assignments/:id/convert-to-todos`
-- `GET /api/assignments/workload`
+### AI Study Assistant
+```
+POST   /api/ai/study-assistant     # Get AI guidance
+```
 
 ## 🎨 UI Components
 
@@ -270,133 +309,145 @@ All components follow the minimal black-and-white design:
 
 - **Button**: Primary, secondary, danger variants
 - **Input**: Clean with focus states
-- **Card**: Subtle shadows, hover effects
-- **Modal**: Slide-up animation
-- **Select**: Consistent styling
+- **Card**: Subtle shadows with hover effects
+- **Modal**: Smooth slide-up animation
+- **Select**: Consistent custom styling
 
-## 🔒 Security
+## 🔒 Security Features
 
-- JWT tokens with configurable expiration
-- Password hashing with bcrypt (10 rounds)
-- Helmet.js for security headers
-- Rate limiting (100 req/15min)
-- CORS configuration
-- Input validation
-- File type and size restrictions
+- **JWT tokens** with configurable expiration
+- **Password hashing** with bcrypt (10 salt rounds)
+- **Helmet.js** for security headers
+- **Rate limiting** (100 requests per 15 minutes)
+- **CORS** configuration
+- **Input validation** on all endpoints
+- **File type and size restrictions**
 
 ## 📱 Responsive Design
 
 - Desktop-first approach
 - Adaptive layouts for tablets and mobile
 - Touch-friendly interactions
-- Consistent experience across devices
+- Consistent experience across all devices
 
 ## 🛠 Development
 
-### Backend
-
+### Run Backend (Development Mode)
 ```bash
 cd backend
-npm run dev    # Development with nodemon
-npm start      # Production
+npm run dev    # Uses nodemon for auto-restart
 ```
 
-### Frontend
-
+### Run Frontend (Development Mode)
 ```bash
 cd frontend
-npm run dev      # Development
-npm run build    # Production build
-npm run preview  # Preview production build
+npm run dev    # Vite dev server with HMR
 ```
 
-## 🧪 Testing Workflow
+### Production Build
 
-1. **Register** a new account or login with Google
-2. **Update Profile** with CGPA and credits
-3. **Add Subjects** with credits and lab days
-4. **Upload Notes** for subjects
-5. **Check GPA** calculator requirements
+**Frontend:**
+```bash
+cd frontend
+npm run build          # Creates optimized build in dist/
+npm run preview        # Preview production build locally
+```
+
+**Backend:**
+```bash
+cd backend
+npm start              # Production mode
+```
+
+## 🧪 Testing the Application
+
+1. **Register** a new account
+2. **Update Profile** with previous CGPA and completed credits
+3. **Add Subjects** with credits and minimum attendance
+4. **Upload Notes** and question papers for subjects
+5. **Check GPA Calculator** to see required GPA
 6. **Track Attendance** by marking classes
-7. **Create Todos** and reorder them
-8. **Add Assignments** and watch auto-calculated due dates
-9. **Convert Assignment** to multiple todos
+7. **Create Todos** and reorder them via drag-and-drop
+8. **Use AI Study Assistant** for personalized guidance
 
-## 📦 Production Deployment
+## 📦 Deployment
 
-### Backend
+### Backend Deployment (Heroku, Railway, Render)
 
-1. Set `NODE_ENV=production`
-2. Use production MongoDB cluster
-3. Configure proper CORS origins
-4. Set strong JWT secret
-5. Use environment-specific variables
+1. Set environment variables in platform dashboard
+2. Set `NODE_ENV=production`
+3. Use production MongoDB URI
+4. Deploy from GitHub repository
 
-### Frontend
+### Frontend Deployment (Vercel, Netlify)
 
-1. Build: `npm run build`
-2. Serve `dist/` folder with nginx/Apache
-3. Configure API endpoint
-4. Set up SSL certificate
+1. Build command: `npm run build`
+2. Publish directory: `dist`
+3. Set environment variable for API URL (if needed)
+4. Deploy from GitHub repository
 
-### Recommendations
+### Recommended Services
 
-- MongoDB Atlas (database)
-- Vercel/Netlify (frontend)
-- Heroku/Railway (backend)
-- Cloudinary (file storage, optional)
+- **Database**: MongoDB Atlas (free tier)
+- **Backend**: Railway, Render, or Heroku
+- **Frontend**: Vercel or Netlify
+- **File Storage**: Consider Cloudinary for production
 
-## 🐛 Common Issues
+## 🐛 Troubleshooting
 
-**MongoDB Connection:**
-- Check connection string format
-- Verify IP whitelist
-- Ensure user permissions
+### MongoDB Connection Issues
+- Verify connection string format
+- Check IP whitelist in MongoDB Atlas
+- Ensure database user has proper permissions
 
-**Google OAuth:**
-- Verify redirect URIs
-- Check credentials
-- Enable Google+ API
+### AI Features Not Working
+- Verify `OPENROUTER_API_KEY` is set correctly
+- Check API key validity at OpenRouter dashboard
+- Ensure `.env` file is properly loaded
 
-**File Uploads:**
-- Check upload directory permissions
-- Verify file size limits
-- Ensure correct file types
+### File Upload Issues
+- Check `uploads/` directory exists and has write permissions
+- Verify `MAX_FILE_SIZE` setting
+- Ensure correct file types (PDF, DOCX)
 
 ## 📈 Future Enhancements
 
-- Calendar view for assignments
-- Email notifications for deadlines
-- Study session timer
-- Grade tracking per subject
-- Export data as PDF/Excel
-- Dark mode toggle
-- Mobile app (React Native)
+- [ ] Calendar view for deadlines
+- [ ] Email notifications
+- [ ] Study session timer (Pomodoro)
+- [ ] Grade tracking per subject
+- [ ] Export data as PDF/Excel
+- [ ] Dark mode toggle
+- [ ] Mobile app (React Native)
+- [ ] Collaborative study groups
 
 ## 👥 Contributing
 
-This is a production-ready template. Feel free to:
+Contributions are welcome! Please follow these steps:
 
 1. Fork the repository
-2. Create feature branch
-3. Commit changes
-4. Push to branch
-5. Open pull request
+2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
 
 ## 📄 License
 
-MIT License - feel free to use for personal or commercial projects.
+This project is licensed under the **MIT License** - feel free to use it for personal or commercial projects.
 
 ## 🙏 Acknowledgments
 
 - Built with modern web technologies
 - Inspired by minimal design principles
-- Focused on student productivity
+- Focused on student productivity and academic success
+- AI powered by OpenRouter and DeepSeek
 
 ---
 
-**Built with ❤️ for students who value simplicity and productivity.**
+**Made for students who value simplicity and productivity** 🎓
 
-For detailed documentation, see:
-- [Backend Documentation](backend/README.md)
-- [Frontend Documentation](frontend/README.md)
+For questions or support, please open an issue on GitHub.
+
+**Made for students who value simplicity and productivity** 🎓
+
+For questions or support, please open an issue on GitHub.

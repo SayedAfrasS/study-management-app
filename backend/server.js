@@ -15,6 +15,7 @@ import authRoutes from './routes/authRoutes.js';
 import subjectRoutes from './routes/subjectRoutes.js';
 import noteRoutes from './routes/noteRoutes.js';
 import todoRoutes from './routes/todoRoutes.js';
+import aiRoutes from './routes/aiRoutes.js';
 
 // Import middleware
 import { errorHandler, notFound } from './middleware/error.js';
@@ -64,6 +65,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/subjects', subjectRoutes);
 app.use('/api/notes', noteRoutes);
 app.use('/api/todos', todoRoutes);
+app.use('/api/ai', aiRoutes);
 
 // Error handling
 app.use(notFound);

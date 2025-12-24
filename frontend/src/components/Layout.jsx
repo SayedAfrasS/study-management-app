@@ -19,6 +19,7 @@ const Layout = () => {
     { path: '/gpa', label: 'GPA' },
     { path: '/attendance', label: 'Attendance' },
     { path: '/todos', label: 'Todos' },
+    { path: '/assistant', label: 'Assistant' },
   ];
 
   return (
